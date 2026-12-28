@@ -12,7 +12,7 @@ const CONTENT_SECURITY_POLICY = [
   "font-src 'self' data: https://vercel.live https://assets.vercel.com",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://vercel.live wss://ws-us3.pusher.com",
   "frame-src 'self' https://vercel.live",
-  "upgrade-insecure-requests",
+  ...(process.env.VERCEL === "1" ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
 const SECURITY_HEADERS = [
