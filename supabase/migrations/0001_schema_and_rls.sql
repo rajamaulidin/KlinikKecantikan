@@ -417,11 +417,31 @@ REVOKE INSERT, UPDATE, DELETE ON public.service_categories FROM anon;
 REVOKE INSERT, UPDATE, DELETE ON public.services FROM anon;
 REVOKE INSERT, UPDATE, DELETE ON public.staff_profiles FROM anon;
 
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+
 GRANT SELECT ON public.clinic_settings TO anon;
 GRANT SELECT ON public.closed_dates TO anon;
 GRANT SELECT ON public.service_categories TO anon;
 GRANT SELECT ON public.services TO anon;
 GRANT SELECT ON public.staff_profiles TO anon;
+
+-- Explicit table privileges for authenticated admin (required when Supabase auto-grant is disabled)
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.clinic_settings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.closed_dates TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.service_categories TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.services TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.addon_products TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.package_templates TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.staff_profiles TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.bookings TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.booking_items TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.invoices TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.invoice_items TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.patient_packages TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.package_redemptions TO authenticated;
+
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated, service_role;
 
 -- Public (anon) read-only policies strictly scoped to active public catalog/settings
 DROP POLICY IF EXISTS clinic_settings_anon_select ON public.clinic_settings;
