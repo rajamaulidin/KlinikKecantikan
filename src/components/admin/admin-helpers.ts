@@ -237,7 +237,11 @@ export function mapRpcError(error: unknown): {
     }
   }
 
-  return { code: "UNKNOWN", message: rawMessage };
+  return {
+    code: "UNKNOWN",
+    message:
+      "Terjadi kendala saat memproses permintaan. Silakan coba lagi beberapa saat.",
+  };
 }
 
 export function escapeCsvCell(

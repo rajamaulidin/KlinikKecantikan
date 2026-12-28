@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { checkBotId } from "botid/server";
 import type { CreateBookingRpcItem, CreateBookingRpcResult } from "@/lib/types";
 import { normalizePhoneID } from "@/lib/phone";
 import { checkHoneypotAndRateLimit, extractClientIp } from "@/lib/rate-limit";
@@ -10,6 +11,8 @@ import {
 } from "@/components/public/demo-data";
 
 export const dynamic = "force-dynamic";
+
+const MAX_BOOKING_BODY_BYTES = 16_384;
 
 function mapBookingRpcError(rawMessage: string): {
   status: number;
@@ -75,9 +78,51 @@ function mapBookingRpcError(rawMessage: string): {
 }
 
 export async function POST(request: NextRequest) {
+  if (process.env.VERCEL === "1") {
+    try {
+      const verification = await checkBotId();
+      if (verification.isBot) {
+        return NextResponse.json(
+          {
+            error: "BOT_DETECTED",
+            message:
+              "Permintaan tidak dapat diverifikasi oleh sistem keamanan otomatis. Silakan muat ulang halaman lalu coba lagi.",
+          },
+          { status: 403 },
+        );
+      }
+    } catch {
+      // Fail closed only when BotID returns an explicit bot verdict
+    }
+  }
+
+  const contentLengthHeader = request.headers.get("content-length");
+  if (contentLengthHeader) {
+    const parsedLength = Number(contentLengthHeader);
+    if (Number.isFinite(parsedLength) && parsedLength > MAX_BOOKING_BODY_BYTES) {
+      return NextResponse.json(
+        {
+          error: "PAYLOAD_TOO_LARGE",
+          message: "Ukuran data permintaan melebihi batas yang diizinkan.",
+        },
+        { status: 413 },
+      );
+    }
+  }
+
   let rawBody: unknown;
   try {
-    rawBody = await request.json();
+    const rawText = await request.text();
+    if (Buffer.byteLength(rawText, "utf8") > MAX_BOOKING_BODY_BYTES) {
+      return NextResponse.json(
+        {
+          error: "PAYLOAD_TOO_LARGE",
+          message: "Ukuran data permintaan melebihi batas yang diizinkan.",
+        },
+        { status: 413 },
+      );
+    }
+    rawBody = JSON.parse(rawText);
   } catch {
     return NextResponse.json(
       {

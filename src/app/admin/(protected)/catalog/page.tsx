@@ -58,14 +58,17 @@ export default async function AdminCatalogPage() {
         .maybeSingle(),
     ]);
 
-  const firstError =
-    catRes.error?.message ||
-    svcRes.error?.message ||
-    addonRes.error?.message ||
-    tplRes.error?.message ||
-    ppRes.error?.message ||
-    staffRes.error?.message ||
-    null;
+  const hasError = Boolean(
+    catRes.error ||
+      svcRes.error ||
+      addonRes.error ||
+      tplRes.error ||
+      ppRes.error ||
+      staffRes.error,
+  );
+  const firstError = hasError
+    ? "Sebagian data katalog gagal dimuat. Muat ulang halaman atau coba beberapa saat lagi."
+    : null;
 
   const timezone =
     (settingsRes.data?.timezone as string | undefined) ??

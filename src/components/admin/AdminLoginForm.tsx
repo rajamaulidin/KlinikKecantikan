@@ -39,23 +39,34 @@ export function AdminLoginForm({ isConfigured }: AdminLoginFormProps) {
       });
 
       if (error) {
-        if (error.message.toLowerCase().includes("invalid login")) {
+        const lowerMsg = error.message.toLowerCase();
+        if (
+          lowerMsg.includes("invalid login") ||
+          lowerMsg.includes("invalid credentials")
+        ) {
           setErrorMessage(
             "Email atau kata sandi tidak sesuai. Periksa kembali akun admin Anda.",
           );
+        } else if (
+          lowerMsg.includes("rate limit") ||
+          lowerMsg.includes("too many")
+        ) {
+          setErrorMessage(
+            "Terlalu banyak percobaan masuk. Tunggu beberapa menit lalu coba lagi.",
+          );
         } else {
-          setErrorMessage(error.message);
+          setErrorMessage(
+            "Gagal masuk ke panel admin. Pastikan kredensial benar dan coba lagi.",
+          );
         }
         return;
       }
 
       router.replace("/admin");
       router.refresh();
-    } catch (err) {
+    } catch {
       setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : "Gagal terhubung ke layanan autentikasi. Coba beberapa saat lagi.",
+        "Gagal terhubung ke layanan autentikasi. Coba beberapa saat lagi.",
       );
     } finally {
       setSubmitting(false);

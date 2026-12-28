@@ -54,7 +54,11 @@ export default async function AdminBookingsPage() {
       initialBookings={initialBookings}
       initialInvoicesByBooking={initialInvoicesByBooking}
       timezone={timezone}
-      initialError={bookingsRes.error ? bookingsRes.error.message : null}
+      initialError={
+        bookingsRes.error
+          ? "Gagal memuat daftar reservasi. Muat ulang halaman atau periksa koneksi database."
+          : null
+      }
     />
   );
 }

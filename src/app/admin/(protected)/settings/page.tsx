@@ -32,7 +32,9 @@ export default async function AdminSettingsPage() {
 
   const closedDates = (closedDatesRes.data ?? []) as ClosedDate[];
   const initialError =
-    settingsRes.error?.message || closedDatesRes.error?.message || null;
+    settingsRes.error || closedDatesRes.error
+      ? "Gagal memuat pengaturan jadwal klinik. Muat ulang halaman atau coba lagi."
+      : null;
 
   return (
     <SettingsManager

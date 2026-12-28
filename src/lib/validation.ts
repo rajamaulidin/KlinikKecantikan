@@ -5,6 +5,40 @@ import { parseTimeToMinutes } from "./time";
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const CONTROL_CHARS_REGEX = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+
+export function sanitizeTextInput(value: string): string {
+  return value.replace(CONTROL_CHARS_REGEX, "").trim();
+}
+
+export function isSafeMediaUrl(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  if (trimmed.startsWith("/")) {
+    return !trimmed.startsWith("//") && !trimmed.includes("..");
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return (
+      parsed.protocol === "https:" &&
+      parsed.hostname.endsWith(".supabase.co") &&
+      parsed.pathname.startsWith("/storage/v1/object/public/")
+    );
+  } catch {
+    return false;
+  }
+}
+
+const safeMediaUrlSchema = z
+  .string()
+  .trim()
+  .max(500, "URL gambar maksimal 500 karakter.")
+  .refine(isSafeMediaUrl, {
+    message:
+      "URL gambar harus berupa path lokal (/images/...) atau HTTPS dari Supabase Storage.",
+  })
+  .nullable()
+  .optional();
 
 const phoneSchema = z
   .string()
@@ -45,16 +79,26 @@ export const createBookingSchema = z.object({
   slotTime: timeStringSchema,
   patientName: z
     .string()
-    .trim()
-    .min(2, "Nama lengkap minimal 2 karakter.")
-    .max(120, "Nama lengkap maksimal 120 karakter."),
+    .transform(sanitizeTextInput)
+    .pipe(
+      z
+        .string()
+        .min(2, "Nama lengkap minimal 2 karakter.")
+        .max(120, "Nama lengkap maksimal 120 karakter."),
+    ),
   patientPhone: phoneSchema,
-  notes: z.string().trim().max(500, "Catatan maksimal 500 karakter.").nullable().optional(),
+  notes: z
+    .string()
+    .transform(sanitizeTextInput)
+    .pipe(z.string().max(500, "Catatan maksimal 500 karakter."))
+    .nullable()
+    .optional(),
   visitType: z.enum(["first_visit", "returning"]).nullable().optional(),
   items: z
     .array(createBookingItemSchema)
-    .min(1, "Pilih minimal 1 perawatan untuk reservasi."),
-  website: z.string().optional(),
+    .min(1, "Pilih minimal 1 perawatan untuk reservasi.")
+    .max(20, "Maksimal 20 item perawatan per reservasi."),
+  website: z.string().max(200).optional(),
 });
 
 export const rescheduleSchema = z.object({
@@ -152,7 +196,7 @@ export const serviceSchema = z.object({
     .int("Harga harus berupa angka bulat.")
     .min(0, "Harga tidak boleh negatif."),
   isStartingPrice: z.boolean().default(false),
-  imageUrl: z.string().trim().max(500).nullable().optional(),
+  imageUrl: safeMediaUrlSchema,
   isFeatured: z.boolean().default(false),
   isActive: z.boolean().default(true),
   sortOrder: z.number().int().min(0).default(0),
@@ -292,10 +336,15 @@ export const clinicSettingsSchema = z.object({
 });
 
 export const staffProfileSchema = z.object({
-  name: z.string().trim().min(2).max(120),
-  roleTitle: z.string().trim().min(2).max(120),
-  bio: z.string().trim().max(600).nullable().optional(),
-  photoUrl: z.string().trim().max(500).nullable().optional(),
+  name: z.string().transform(sanitizeTextInput).pipe(z.string().min(2).max(120)),
+  roleTitle: z.string().transform(sanitizeTextInput).pipe(z.string().min(2).max(120)),
+  bio: z
+    .string()
+    .transform(sanitizeTextInput)
+    .pipe(z.string().max(600))
+    .nullable()
+    .optional(),
+  photoUrl: safeMediaUrlSchema,
   sortOrder: z.number().int().min(0).default(0),
   isActive: z.boolean().default(true),
 });

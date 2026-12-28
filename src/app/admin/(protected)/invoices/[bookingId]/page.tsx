@@ -141,7 +141,7 @@ export default async function AdminInvoicePage({
           Data Struk Tidak Ditemukan
         </h1>
         <p className="mt-1 text-sm">
-          {invoiceRes.error?.message || "Gagal memuat detail struk."}
+          Gagal memuat detail struk. Muat ulang halaman atau kembali ke daftar reservasi.
         </p>
         <Link
           href="/admin"

@@ -98,7 +98,11 @@ export default async function AdminReportsPage() {
       initialInvoices={monthInvoices}
       timezone={timezone}
       todayIso={todayIso}
-      initialError={monthInvoicesRes.error?.message ?? null}
+      initialError={
+        monthInvoicesRes.error
+          ? "Gagal memuat laporan transaksi. Muat ulang halaman atau coba lagi."
+          : null
+      }
     />
   );
 }

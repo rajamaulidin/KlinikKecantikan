@@ -20,6 +20,14 @@ import {
   Users,
   X,
 } from "lucide-react";
+import {
+  ALLOWED_IMAGE_MIME,
+  MAX_IMAGE_BYTES,
+  MAX_IMAGE_DIMENSION,
+  extensionForVerifiedMime,
+  inspectImageMagicBytes,
+  type VerifiedImageMime,
+} from "@/lib/file-upload";
 import { formatIDR } from "@/lib/money";
 import { formatDisplayPhone, normalizePhoneID } from "@/lib/phone";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -53,9 +61,6 @@ interface CatalogManagerProps {
 }
 
 type CatalogTab = "services" | "addons" | "packages" | "staff";
-
-const ALLOWED_IMAGE_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
-const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
 const PATIENT_PACKAGE_STATUS_META: Record<
   PatientPackageStatus,
@@ -99,6 +104,58 @@ function canRenderWithNextImage(url: string | null | undefined): url is string {
   }
 }
 
+async function sanitizeImageToBlob(
+  file: File,
+  verifiedMime: VerifiedImageMime,
+): Promise<Blob> {
+  if (typeof createImageBitmap !== "function" || typeof document === "undefined") {
+    return file;
+  }
+
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error(
+      "File tidak dapat dibaca sebagai gambar yang valid. Gunakan file JPG, PNG, atau WebP asli.",
+    );
+  }
+
+  try {
+    if (
+      bitmap.width < 1 ||
+      bitmap.height < 1 ||
+      bitmap.width > MAX_IMAGE_DIMENSION ||
+      bitmap.height > MAX_IMAGE_DIMENSION
+    ) {
+      throw new Error(
+        `Dimensi gambar maksimal ${MAX_IMAGE_DIMENSION}x${MAX_IMAGE_DIMENSION} piksel.`,
+      );
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      return file;
+    }
+    ctx.drawImage(bitmap, 0, 0);
+
+    const blob = await new Promise<Blob | null>((resolve) => {
+      canvas.toBlob(resolve, verifiedMime, 0.9);
+    });
+    if (!blob || blob.size > MAX_IMAGE_BYTES) {
+      throw new Error(
+        "Ukuran hasil gambar melebihi 2 MB. Kompres gambar terlebih dahulu.",
+      );
+    }
+    return blob;
+  } finally {
+    bitmap.close();
+  }
+}
+
 async function uploadClinicMediaFile(
   file: File,
   folder: "services" | "staff",
@@ -108,27 +165,31 @@ async function uploadClinicMediaFile(
       "Format gambar harus JPEG, PNG, atau WebP.",
     );
   }
-  if (file.size > MAX_IMAGE_BYTES) {
+  if (file.size <= 0 || file.size > MAX_IMAGE_BYTES) {
     throw new Error(
       "Ukuran gambar maksimal 2 MB. Kompres gambar terlebih dahulu.",
     );
   }
 
-  const ext =
-    file.type === "image/png"
-      ? "png"
-      : file.type === "image/webp"
-        ? "webp"
-        : "jpg";
+  const headerSlice = new Uint8Array(await file.slice(0, 512).arrayBuffer());
+  const verifiedMime = inspectImageMagicBytes(headerSlice);
+  if (!verifiedMime) {
+    throw new Error(
+      "Isi file tidak cocok dengan format gambar JPEG, PNG, atau WebP yang aman.",
+    );
+  }
+
+  const cleanBlob = await sanitizeImageToBlob(file, verifiedMime);
+  const ext = extensionForVerifiedMime(verifiedMime);
   const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const supabase = createSupabaseBrowserClient();
 
   const { error } = await supabase.storage
     .from("clinic-media")
-    .upload(path, file, {
+    .upload(path, cleanBlob, {
       cacheControl: "3600",
       upsert: false,
-      contentType: file.type,
+      contentType: verifiedMime,
     });
 
   if (error) {
@@ -137,7 +198,7 @@ async function uploadClinicMediaFile(
         "Bucket Supabase Storage 'clinic-media' belum dibuat. Buat bucket publik 'clinic-media' di menu Storage Supabase atau masukkan URL gambar lokal.",
       );
     }
-    throw new Error(`Gagal mengunggah gambar: ${error.message}`);
+    throw new Error("Gagal mengunggah gambar. Pastikan izin Storage aktif lalu coba lagi.");
   }
 
   const { data } = supabase.storage.from("clinic-media").getPublicUrl(path);
