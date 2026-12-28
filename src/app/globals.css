@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+/* Verified WCAG AA visual tokens for Option A (Emerald Editorial) & Option B (Clinical Emerald) */
+:root {
+  --emerald: #006B47;
+  --emerald-deep: #004B32;
+  --emerald-hover: #005739;
+  --gold-text: #7A561E;      /* 6.20:1 on #F7F8F6, 6.46:1 on #FFFFFF */
+  --gold-text-white: #8A6122;/* 5.51:1 on #FFFFFF */
+  --gold-on-dark: #E8C67E;   /* 6.24:1 on #004B32 */
+  --gold-fill: #C99746;      /* paired only with #151817 ink (6.81:1) */
+  --ink: #151817;            /* 16.78:1 on #F7F8F6 */
+  --ink-muted: #43534B;      /* 7.65:1 on #F7F8F6, 8.15:1 on #FFFFFF */
+  --surface: #F7F8F6;
+  --surface-alt: #EDF2EE;
+  --white: #FFFFFF;
+  --border: #C4D2C8;
+  --border-strong: #6A8073;
+  --error: #9B1C1C;
+  --error-bg: #FEF2F2;
+  --ok-bg: #EAF4EE;
+  --btn-radius: 4px;
+  --media-radius: 6px;
+}
+
+[data-theme="emerald-editorial"] {
+  --btn-radius: 4px;
+  --media-radius: 6px;
+  --hero-bg: var(--surface);
+  --hero-fg: var(--ink);
+}
+
+[data-theme="clinical-emerald"] {
+  --btn-radius: 8px;
+  --media-radius: 10px;
+  --hero-bg: var(--emerald-deep);
+  --hero-fg: var(--white);
+}
+
+@theme inline {
+  --color-emerald: var(--emerald);
+  --color-emerald-deep: var(--emerald-deep);
+  --color-emerald-hover: var(--emerald-hover);
+  --color-gold-text: var(--gold-text);
+  --color-gold-text-white: var(--gold-text-white);
+  --color-gold-on-dark: var(--gold-on-dark);
+  --color-gold-fill: var(--gold-fill);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-danger: var(--error);
+  --color-danger-bg: var(--error-bg);
+  --color-ok-bg: var(--ok-bg);
+  --font-display: var(--font-display), Georgia, "Palatino Linotype", serif;
+  --font-sans: var(--font-body), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-body), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select,
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"],
+  [role="tab"],
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--emerald);
+    outline-offset: 2px;
+  }
+
+  .on-dark :focus-visible {
+    outline-color: var(--gold-on-dark);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Thermal receipt preview and print surfaces (58mm and 80mm POS printers) */
+.thermal-print-58,
+.thermal-print-80 {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #000000;
+  background-color: #FFFFFF;
+  box-sizing: border-box;
+}
+
+.thermal-print-58 {
+  width: 58mm;
+  max-width: 58mm;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.thermal-print-80 {
+  width: 80mm;
+  max-width: 80mm;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+@media print {
+  @page {
+    margin: 0;
+  }
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .thermal-print-58,
+  .thermal-print-80 {
+    margin: 0 !important;
+    padding: 2mm !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+  }
+
+  .thermal-print-58 {
+    width: 58mm !important;
+    max-width: 58mm !important;
+  }
+
+  .thermal-print-80 {
+    width: 80mm !important;
+    max-width: 80mm !important;
+  }
+}
