@@ -1063,7 +1063,7 @@ export function InvoiceEditor({
                       id="custom-item-price"
                       type="number"
                       min={0}
-                      step={1000}
+                      step={1}
                       value={customPrice}
                       onChange={(e) => setCustomPrice(e.target.value)}
                       placeholder="50000"
@@ -1251,7 +1251,7 @@ export function InvoiceEditor({
                             id={`item-price-${item.localId}`}
                             type="number"
                             min={0}
-                            step={1000}
+                            step={1}
                             disabled={isLocked || isRedemption}
                             value={isRedemption ? 0 : item.unit_price}
                             onChange={(e) =>
@@ -1402,7 +1402,7 @@ export function InvoiceEditor({
                       id="invoice-cash-received"
                       type="number"
                       min={0}
-                      step={1000}
+                      step={1}
                       disabled={isLocked}
                       value={cashReceivedInput}
                       onChange={(e) => {

@@ -1378,7 +1378,7 @@ export function CatalogManager({
                       id="svc-price"
                       type="number"
                       min={0}
-                      step={5000}
+                      step={1}
                       required
                       value={svcPrice}
                       onChange={(e) => setSvcPrice(e.target.value)}
@@ -1672,7 +1672,7 @@ export function CatalogManager({
                     id="addon-price"
                     type="number"
                     min={0}
-                    step={5000}
+                    step={1}
                     required
                     value={addonPrice}
                     onChange={(e) => setAddonPrice(e.target.value)}
@@ -1992,7 +1992,7 @@ export function CatalogManager({
                       id="tpl-price"
                       type="number"
                       min={0}
-                      step={10000}
+                      step={1}
                       required
                       value={tplPrice}
                       onChange={(e) => setTplPrice(e.target.value)}
