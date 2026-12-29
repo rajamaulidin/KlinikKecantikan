@@ -8,6 +8,7 @@ import {
   CalendarClock,
   Check,
   CheckCircle2,
+  Loader2,
   MessageCircle,
   Receipt,
   RefreshCw,
@@ -34,6 +35,7 @@ import type {
   RescheduleBookingRpcResult,
 } from "@/lib/types";
 import { buildBookingWhatsAppUrl } from "@/lib/whatsapp";
+import { startGlobalLoading } from "@/lib/tab-loading";
 import {
   BOOKING_STATUS_META,
   PAYMENT_STATUS_META,
@@ -131,6 +133,10 @@ export function BookingsRealtimeTable({
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(initialError);
   const [busyBookingId, setBusyBookingId] = useState<string | null>(null);
+  const [busyAction, setBusyAction] = useState<
+    "confirmed" | "completed" | "cancel" | null
+  >(null);
+  const [openingInvoiceId, setOpeningInvoiceId] = useState<string | null>(null);
   const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
   const [rescheduleTarget, setRescheduleTarget] =
     useState<BookingWithItems | null>(null);
@@ -160,6 +166,7 @@ export function BookingsRealtimeTable({
   const fetchAllBookings = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
+    const stopLoading = startGlobalLoading("Memuat Reservasi...");
     try {
       const supabase = createSupabaseBrowserClient();
       const [bookingsRes, invoicesRes] = await Promise.all([
@@ -195,6 +202,7 @@ export function BookingsRealtimeTable({
     } catch (err) {
       setLoadError(mapRpcError(err).message);
     } finally {
+      stopLoading();
       setLoading(false);
     }
   }, []);
@@ -363,7 +371,13 @@ export function BookingsRealtimeTable({
     nextStatus: "confirmed" | "completed",
   ) => {
     setBusyBookingId(booking.id);
+    setBusyAction(nextStatus);
     setFeedback(null);
+    const stopLoading = startGlobalLoading(
+      nextStatus === "confirmed"
+        ? "Mengonfirmasi Jadwal..."
+        : "Menyelesaikan Jadwal...",
+    );
     try {
       const supabase = createSupabaseBrowserClient();
       const { error } = await supabase
@@ -410,14 +424,18 @@ export function BookingsRealtimeTable({
         message: mapRpcError(err).message,
       });
     } finally {
+      stopLoading();
       setBusyBookingId(null);
+      setBusyAction(null);
     }
   };
 
   const handleCancelSafe = async (booking: BookingWithItems) => {
     setBusyBookingId(booking.id);
+    setBusyAction("cancel");
     setConfirmCancelId(null);
     setFeedback(null);
+    const stopLoading = startGlobalLoading("Membatalkan Reservasi...");
 
     try {
       const supabase = createSupabaseBrowserClient();
@@ -474,7 +492,9 @@ export function BookingsRealtimeTable({
         message: mapRpcError(err).message,
       });
     } finally {
+      stopLoading();
       setBusyBookingId(null);
+      setBusyAction(null);
     }
   };
 
@@ -579,13 +599,17 @@ export function BookingsRealtimeTable({
 
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-[var(--border)] bg-white px-3 text-xs font-medium text-[var(--ink)]"
+            className={`inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border px-3 text-xs font-semibold ${
+              realtimeStatus === "connected"
+                ? "border-[var(--ok-border)] bg-[var(--ok-bg)] text-[var(--ok-text)]"
+                : "border-[var(--border)] bg-white text-[var(--ink)]"
+            }`}
             title="Status koneksi pembaruan langsung"
           >
             <span
               className={`h-2.5 w-2.5 rounded-full ${
                 realtimeStatus === "connected"
-                  ? "bg-[var(--emerald)]"
+                  ? "bg-[var(--ok-text)]"
                   : realtimeStatus === "connecting"
                     ? "bg-[var(--gold-fill)]"
                     : "bg-[var(--error)]"
@@ -613,7 +637,7 @@ export function BookingsRealtimeTable({
             }}
             className={`inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border px-3.5 text-sm font-medium transition-colors ${
               soundEnabled
-                ? "border-[var(--emerald)] bg-[var(--ok-bg)] text-[var(--emerald-deep)]"
+                ? "border-[var(--emerald)] bg-[var(--brand-tint)] text-[var(--emerald-deep)]"
                 : "border-[var(--border-strong)] bg-white text-[var(--ink-muted)] hover:bg-[var(--surface-alt)]"
             }`}
           >
@@ -628,6 +652,7 @@ export function BookingsRealtimeTable({
           <button
             type="button"
             onClick={() => void fetchAllBookings()}
+            aria-busy={loading}
             disabled={loading}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-[var(--border-strong)] bg-white px-3.5 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)]"
           >
@@ -645,7 +670,7 @@ export function BookingsRealtimeTable({
         <div
           role="status"
           aria-live="polite"
-          className="flex flex-col gap-3 rounded-[6px] border border-[var(--emerald)] bg-[var(--ok-bg)] p-4 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-[6px] border border-[var(--emerald)] bg-[var(--brand-tint)] p-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="flex items-start gap-3">
             <Bell
@@ -695,7 +720,7 @@ export function BookingsRealtimeTable({
           className={`flex flex-col gap-3 rounded-[6px] border p-4 sm:flex-row sm:items-center sm:justify-between ${
             feedback.type === "error"
               ? "border-[#E5B2B2] bg-[var(--error-bg)] text-[var(--error)]"
-              : "border-[#96C7AC] bg-[var(--ok-bg)] text-[var(--emerald-deep)]"
+              : "border-[var(--ok-border)] bg-[var(--ok-bg)] text-[var(--ok-text)]"
           }`}
         >
           <div className="flex items-start gap-2.5 text-sm">
@@ -812,7 +837,7 @@ export function BookingsRealtimeTable({
                   onClick={() => setDatePreset(preset.key)}
                   className={`min-h-[44px] rounded-[4px] border px-3 text-sm font-medium transition-colors ${
                     active
-                      ? "border-[var(--emerald-deep)] bg-[var(--ok-bg)] text-[var(--emerald-deep)]"
+                      ? "border-[var(--emerald-deep)] bg-[var(--brand-tint)] text-[var(--emerald-deep)]"
                       : "border-[var(--border)] bg-white text-[var(--ink-muted)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
                   }`}
                 >
@@ -936,7 +961,7 @@ export function BookingsRealtimeTable({
                   key={booking.id}
                   className={`rounded-[6px] border bg-white p-4 transition-colors sm:p-5 ${
                     isNew
-                      ? "border-[var(--emerald)] bg-[var(--ok-bg)]/35"
+                      ? "border-[var(--emerald)] bg-[var(--brand-tint)]/50"
                       : "border-[var(--border)]"
                   }`}
                 >
@@ -1047,14 +1072,26 @@ export function BookingsRealtimeTable({
                       {booking.status === "pending" && (
                         <button
                           type="button"
+                          aria-busy={isBusy && busyAction === "confirmed"}
                           disabled={isBusy}
                           onClick={() =>
                             void handleUpdateStatus(booking, "confirmed")
                           }
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] bg-[var(--emerald)] px-3 text-sm font-semibold text-white hover:bg-[var(--emerald-hover)]"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] bg-[var(--emerald)] px-3 text-sm font-semibold text-white transition-all hover:bg-[var(--emerald-hover)]"
                         >
-                          <Check className="h-4 w-4" aria-hidden="true" />
-                          <span>Konfirmasi</span>
+                          {isBusy && busyAction === "confirmed" ? (
+                            <Loader2
+                              className="h-4 w-4 animate-spin"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Check className="h-4 w-4" aria-hidden="true" />
+                          )}
+                          <span>
+                            {isBusy && busyAction === "confirmed"
+                              ? "Mengonfirmasi..."
+                              : "Konfirmasi"}
+                          </span>
                         </button>
                       )}
 
@@ -1076,26 +1113,51 @@ export function BookingsRealtimeTable({
                       {isActive && (
                         <button
                           type="button"
+                          aria-busy={isBusy && busyAction === "completed"}
                           disabled={isBusy}
                           onClick={() =>
                             void handleUpdateStatus(booking, "completed")
                           }
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[var(--border-strong)] bg-white px-3 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)]"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[var(--border-strong)] bg-white px-3 text-sm font-medium text-[var(--ink)] transition-all hover:bg-[var(--surface-alt)]"
                         >
-                          <CheckCircle2
-                            className="h-4 w-4"
-                            aria-hidden="true"
-                          />
-                          <span>Selesai</span>
+                          {isBusy && busyAction === "completed" ? (
+                            <Loader2
+                              className="h-4 w-4 animate-spin"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <CheckCircle2
+                              className="h-4 w-4"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span>
+                            {isBusy && busyAction === "completed"
+                              ? "Menyelesaikan..."
+                              : "Selesai"}
+                          </span>
                         </button>
                       )}
 
                       <Link
                         href={`/admin/invoices/${booking.id}`}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] bg-[var(--gold-fill)] px-3 text-sm font-semibold text-[var(--ink)] hover:brightness-95"
+                        aria-busy={openingInvoiceId === booking.id || undefined}
+                        onClick={() => setOpeningInvoiceId(booking.id)}
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] bg-[var(--gold-fill)] px-3 text-sm font-semibold text-[var(--ink)] transition-all hover:brightness-95"
                       >
-                        <Receipt className="h-4 w-4" aria-hidden="true" />
-                        <span>Buka Struk</span>
+                        {openingInvoiceId === booking.id ? (
+                          <Loader2
+                            className="h-4 w-4 animate-spin"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Receipt className="h-4 w-4" aria-hidden="true" />
+                        )}
+                        <span>
+                          {openingInvoiceId === booking.id
+                            ? "Membuka Struk..."
+                            : "Buka Struk"}
+                        </span>
                       </Link>
 
                       {waUrl && (
@@ -1103,7 +1165,7 @@ export function BookingsRealtimeTable({
                           href={waUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[var(--emerald)] bg-white px-3 text-sm font-medium text-[var(--emerald-deep)] hover:bg-[var(--ok-bg)]"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[var(--emerald)] bg-white px-3 text-sm font-medium text-[var(--emerald-deep)] hover:bg-[var(--brand-tint)]"
                         >
                           <MessageCircle
                             className="h-4 w-4"
@@ -1118,11 +1180,22 @@ export function BookingsRealtimeTable({
                           <div className="flex items-center gap-1.5 rounded-[4px] border border-[#E5B2B2] bg-[var(--error-bg)] p-1">
                             <button
                               type="button"
+                              aria-busy={isBusy && busyAction === "cancel"}
                               disabled={isBusy}
                               onClick={() => void handleCancelSafe(booking)}
-                              className="min-h-[38px] rounded-[3px] bg-[var(--error)] px-2.5 text-xs font-semibold text-white"
+                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[3px] bg-[var(--error)] px-2.5 text-xs font-semibold text-white"
                             >
-                              Ya, Batalkan
+                              {isBusy && busyAction === "cancel" && (
+                                <Loader2
+                                  className="h-3.5 w-3.5 animate-spin"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              <span>
+                                {isBusy && busyAction === "cancel"
+                                  ? "Membatalkan..."
+                                  : "Ya, Batalkan"}
+                              </span>
                             </button>
                             <button
                               type="button"

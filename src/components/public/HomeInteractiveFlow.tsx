@@ -239,7 +239,7 @@ export function HomeInteractiveFlow({
                     key={service.id}
                     className="grid grid-cols-1 items-center gap-4 border-b border-border py-6 md:grid-cols-[180px_minmax(0,1fr)_auto] md:gap-6"
                   >
-                    <div className="aspect-[4/3] overflow-hidden rounded-[var(--media-radius)] border border-border bg-[#DCE5DF]">
+                    <div className="aspect-[4/3] overflow-hidden rounded-[var(--media-radius)] border border-border bg-media-bg">
                       <Image
                         src={imageSrc}
                         alt={`Ilustrasi layanan ${service.name} di ${clinicConfig.name}`}
@@ -332,7 +332,7 @@ export function HomeInteractiveFlow({
             <div
               role="status"
               aria-live="polite"
-              className="on-dark sticky bottom-3 z-20 mt-6 flex flex-col gap-3 rounded-[var(--btn-radius)] bg-emerald-deep px-4 py-3.5 text-white shadow-[0_8px_24px_rgba(0,45,30,0.22)] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:py-4"
+              className="on-dark sticky bottom-3 z-20 mt-6 flex flex-col gap-3 rounded-[var(--btn-radius)] bg-emerald-deep px-4 py-3.5 text-white shadow-[0_8px_24px_var(--shadow-brand)] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:py-4"
             >
               <div className="min-w-0 flex-1 pr-11 sm:pr-0">
                 {cartSummary.totalCount > 0 ? (
@@ -345,7 +345,7 @@ export function HomeInteractiveFlow({
                         {cartSummary.estimatedCostLabel}
                       </span>
                     </div>
-                    <div className="mt-0.5 text-xs text-[#E4EFE9] sm:text-sm">
+                    <div className="mt-0.5 text-xs text-on-dark-muted sm:text-sm">
                       Lanjut lihat ruang klinik, lalu lengkapi jadwal reservasi di
                       bagian akhir halaman.
                     </div>
@@ -400,10 +400,10 @@ export function HomeInteractiveFlow({
             </p>
           </div>
 
-          <div className="aspect-[16/10] overflow-hidden rounded-[var(--media-radius)] border border-border bg-[#DCE5DF]">
+          <div className="aspect-[16/10] overflow-hidden rounded-[var(--media-radius)] border border-border bg-media-bg">
             <Image
               src={clinicConfig.interiorImagePath}
-              alt="Ruang resepsionis klinik bernuansa marmer krem, panel hijau emerald, dan aksen emas"
+              alt={`Ruang resepsionis ${clinicConfig.name} bernuansa travertine krem, panel burgundy, dan aksen emas`}
               width={1200}
               height={675}
               className="h-full w-full object-cover"
@@ -411,16 +411,16 @@ export function HomeInteractiveFlow({
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="aspect-[4/3] overflow-hidden rounded-[var(--media-radius)] border border-border bg-[#DCE5DF]">
+            <div className="aspect-[4/3] overflow-hidden rounded-[var(--media-radius)] border border-border bg-media-bg">
               <Image
                 src="/images/facade.jpg"
-                alt="Fasad asli Xavier Aesthetic Skin Clinic & Spa Center di Lambhuk, Banda Aceh"
-                width={551}
-                height={421}
+                alt={`Tampak depan gedung ${clinicConfig.name} di ${clinicConfig.city}`}
+                width={1200}
+                height={900}
                 className="h-full w-full object-cover"
               />
             </div>
-            <div className="aspect-[4/3] overflow-hidden rounded-[var(--media-radius)] border border-border bg-[#DCE5DF]">
+            <div className="aspect-[4/3] overflow-hidden rounded-[var(--media-radius)] border border-border bg-media-bg">
               <Image
                 src="/images/facial.jpg"
                 alt="Ruang perawatan facial privat dengan terapis bersarung tangan"
@@ -429,7 +429,7 @@ export function HomeInteractiveFlow({
                 className="h-full w-full object-cover"
               />
             </div>
-            <div className="aspect-[4/3] overflow-hidden rounded-[var(--media-radius)] border border-border bg-[#DCE5DF]">
+            <div className="aspect-[4/3] overflow-hidden rounded-[var(--media-radius)] border border-border bg-media-bg">
               <Image
                 src="/images/led.jpg"
                 alt="Ruang terapi cahaya LED hangat untuk relaksasi dan perawatan kulit"
@@ -438,7 +438,7 @@ export function HomeInteractiveFlow({
                 className="h-full w-full object-cover"
               />
             </div>
-            <div className="aspect-[4/3] overflow-hidden rounded-[var(--media-radius)] border border-border bg-[#DCE5DF]">
+            <div className="aspect-[4/3] overflow-hidden rounded-[var(--media-radius)] border border-border bg-media-bg">
               <Image
                 src="/images/products.jpg"
                 alt="Koleksi botol serum dan krim perawatan kulit klinik"
@@ -504,9 +504,9 @@ export function HomeInteractiveFlow({
                       ) : (
                         <div
                           aria-hidden="true"
-                          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-emerald/30 bg-ok-bg font-display text-lg font-semibold text-emerald-deep"
+                          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-emerald/30 bg-brand-tint font-display text-lg font-semibold text-emerald-deep"
                         >
-                          {initials || "XA"}
+                          {initials || "AA"}
                         </div>
                       )}
                       <div>
@@ -530,21 +530,12 @@ export function HomeInteractiveFlow({
               {clinicConfig.testimonials.length === 0 && (
                 <div className="rounded-lg border border-dashed border-border-strong bg-white p-5 text-[0.9375rem] text-ink-muted">
                   <div className="font-semibold text-ink">
-                    Ulasan Google Maps ({clinicConfig.ratingScore})
+                    Ulasan Resmi Pasien
                   </div>
                   <p className="mt-1.5">
-                    Berdasarkan {clinicConfig.ratingReviewCount} di direktori
-                    publik. Kutipan ulasan resmi ditampilkan setelah verifikasi
-                    pemilik klinik.
+                    Kutipan ulasan pasien ditampilkan setelah verifikasi resmi
+                    pemilik klinik melalui dashboard admin.
                   </p>
-                  <a
-                    href={clinicConfig.mapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-2 inline-flex min-h-[44px] items-center text-sm font-semibold text-emerald-deep underline underline-offset-4 hover:text-emerald"
-                  >
-                    Lihat Ulasan di Google Maps
-                  </a>
                 </div>
               )}
             </div>
@@ -566,20 +557,12 @@ export function HomeInteractiveFlow({
               </div>
               <div className="rounded-lg border border-dashed border-border-strong bg-white p-5 text-[0.9375rem] text-ink-muted">
                 <div className="font-semibold text-ink">
-                  Ulasan Google Maps ({clinicConfig.ratingScore})
+                  Ulasan Resmi Pasien
                 </div>
                 <p className="mt-1.5">
-                  [Impor kutipan ulasan asli dari {clinicConfig.ratingReviewCount}{" "}
-                  Google Maps klinik]
+                  [Slot ulasan resmi pasien klinik dari Google Maps atau
+                  testimoni terverifikasi]
                 </p>
-                <a
-                  href={clinicConfig.mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-2 inline-flex min-h-[44px] items-center text-sm font-semibold text-emerald-deep underline underline-offset-4 hover:text-emerald"
-                >
-                  Lihat Ulasan di Google Maps
-                </a>
               </div>
             </div>
           )}
@@ -611,7 +594,7 @@ export function HomeInteractiveFlow({
                 Sudah Kenal Klinik Kami? Amankan Jadwal Kunjungan Anda
               </h2>
             </div>
-            <p className="max-w-[56ch] text-base text-[#E4EFE9]">
+            <p className="max-w-[56ch] text-base text-on-dark-muted">
               Pilih tanggal dan jam yang sesuai. Slot otomatis terkunci
               berdasarkan total durasi perawatan Anda, dan pembayaran dilakukan
               langsung di klinik tanpa uang muka online.
@@ -636,7 +619,7 @@ export function HomeInteractiveFlow({
                 href={waInquiryUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[var(--btn-radius)] border border-[#E4EFE9] bg-transparent px-4 text-sm font-semibold whitespace-nowrap text-white no-underline transition-colors hover:bg-white/10"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[var(--btn-radius)] border border-on-dark-muted bg-transparent px-4 text-sm font-semibold whitespace-nowrap text-white no-underline transition-colors hover:bg-white/10"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 <span>Tanya Admin via WA</span>

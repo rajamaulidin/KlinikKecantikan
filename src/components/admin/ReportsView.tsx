@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { formatIDR } from "@/lib/money";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { startGlobalLoading } from "@/lib/tab-loading";
 import {
   formatClinicDateID,
   getClinicDateParts,
@@ -72,6 +73,7 @@ export function ReportsView({
 
       setLoading(true);
       setErrorMessage(null);
+      const stopLoading = startGlobalLoading("Memuat Laporan Omzet...");
       try {
         const startBound = getClinicDayUtcRange(fromDate, timezone).startIso;
         const endExclusiveBound = getClinicDayUtcRange(
@@ -94,6 +96,7 @@ export function ReportsView({
       } catch (err) {
         setErrorMessage(mapRpcError(err).message);
       } finally {
+        stopLoading();
         setLoading(false);
       }
     },
@@ -349,9 +352,10 @@ export function ReportsView({
           </div>
           <button
             type="button"
+            aria-busy={loading}
             disabled={loading}
             onClick={() => void fetchRange(startDate, endDate)}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[var(--emerald)] bg-[var(--ok-bg)] px-4 text-sm font-semibold text-[var(--emerald-deep)] hover:bg-[var(--emerald)] hover:text-white"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[var(--emerald)] bg-[var(--brand-tint)] px-4 text-sm font-semibold text-[var(--emerald-deep)] transition-all hover:bg-[var(--emerald)] hover:text-white"
           >
             <RefreshCw
               className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}

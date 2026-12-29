@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertCircle, Calendar, Clock, RefreshCw, X } from "lucide-react";
+import { AlertCircle, Calendar, Clock, Loader2, RefreshCw, X } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { startGlobalLoading } from "@/lib/tab-loading";
 import {
   formatClinicDateID,
   getTimezoneShortLabel,
@@ -123,6 +124,7 @@ export function RescheduleDialog({
 
     setSubmitting(true);
     setSubmitError(null);
+    const stopLoading = startGlobalLoading("Mengubah Jadwal...");
     try {
       const supabase = createSupabaseBrowserClient();
       const { data, error } = await supabase.rpc("reschedule_booking_atomic", {
@@ -144,6 +146,7 @@ export function RescheduleDialog({
     } catch (err) {
       setSubmitError(mapRpcError(err).message);
     } finally {
+      stopLoading();
       setSubmitting(false);
     }
   };
@@ -288,7 +291,7 @@ export function RescheduleDialog({
                         isSelected
                           ? "border-[var(--emerald)] bg-[var(--emerald)] text-white"
                           : isSelectable
-                            ? "border-[var(--border-strong)] bg-white text-[var(--ink)] hover:border-[var(--emerald)] hover:bg-[var(--ok-bg)]"
+                            ? "border-[var(--border-strong)] bg-white text-[var(--ink)] hover:border-[var(--emerald)] hover:bg-[var(--brand-tint)]"
                             : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)]"
                       }`}
                     >
@@ -341,10 +344,12 @@ export function RescheduleDialog({
           <button
             type="button"
             onClick={() => void handleConfirm()}
+            aria-busy={submitting}
             disabled={submitting || !selectedSlotTime}
-            className="min-h-[44px] rounded-[4px] bg-[var(--emerald)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--emerald-hover)]"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[4px] bg-[var(--emerald)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--emerald-hover)]"
           >
-            {submitting ? "Menyimpan Jadwal..." : "Simpan Jadwal Baru"}
+            {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            <span>{submitting ? "Menyimpan Jadwal..." : "Simpan Jadwal Baru"}</span>
           </button>
         </div>
       </div>

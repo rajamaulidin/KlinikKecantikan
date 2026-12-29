@@ -81,7 +81,7 @@ export function BookingCartDrawer({
       <div
         className={
           isDark
-            ? "rounded-lg border border-dashed border-white/30 bg-white/5 p-4 text-sm text-[#E4EFE9]"
+            ? "rounded-lg border border-dashed border-white/30 bg-white/5 p-4 text-sm text-on-dark-muted"
             : "rounded-lg border border-dashed border-border-strong bg-white p-5 text-sm text-ink-muted"
         }
       >
@@ -131,7 +131,7 @@ export function BookingCartDrawer({
               <div
                 className={
                   isDark
-                    ? "mt-0.5 text-xs text-[#E4EFE9]"
+                    ? "mt-0.5 text-xs text-on-dark-muted"
                     : "mt-0.5 text-xs text-ink-muted"
                 }
               >
@@ -180,7 +180,7 @@ export function BookingCartDrawer({
                 onClick={() => onRemove(service.id)}
                 className={
                   isDark
-                    ? "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-white/30 bg-transparent text-[#E4EFE9] hover:bg-white/15 hover:text-white"
+                    ? "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-white/30 bg-transparent text-on-dark-muted hover:bg-white/15 hover:text-white"
                     : "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-border text-ink-muted hover:border-danger hover:bg-danger-bg hover:text-danger"
                 }
               >
@@ -198,7 +198,7 @@ export function BookingCartDrawer({
             : "mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-sm"
         }
       >
-        <span className={isDark ? "text-[#E4EFE9]" : "text-ink-muted"}>
+        <span className={isDark ? "text-on-dark-muted" : "text-ink-muted"}>
           Estimasi biaya awal (bayar di klinik)
         </span>
         <strong

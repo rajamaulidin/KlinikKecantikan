@@ -31,7 +31,7 @@ export default async function HomePage() {
       />
 
       <main id="konten-utama">
-        {/* 2. Hero (#beranda) - Clean H1 (no eyebrow pill badge), verified Xavier facts, high-priority focal photo */}
+        {/* 2. Hero (#beranda) - Clean H1, high-priority focal photo */}
         <section
           id="beranda"
           className="bg-surface pb-12 pt-8 md:pb-16 md:pt-14"
@@ -39,12 +39,10 @@ export default async function HomePage() {
           <div className="mx-auto grid max-w-[1120px] grid-cols-1 items-center gap-7 px-4 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:px-9">
             <div className="flex flex-col gap-4">
               <h1 className="font-display text-[clamp(2rem,4.4vw,3.35rem)] font-normal leading-[1.12] tracking-[-0.015em] text-ink">
-                Perawatan Kulit &amp; Spa Ramah Muslimah di Lambhuk, Banda Aceh
+                {clinicConfig.tagline}
               </h1>
               <p className="max-w-[58ch] text-[clamp(0.97rem,1.3vw,1.075rem)] leading-relaxed text-ink-muted">
-                Buka 7 hari setiap minggu (rating {clinicConfig.ratingScore}{" "}
-                dari {clinicConfig.ratingReviewCount}). Pelajari layanan kami
-                dan atur jadwal kunjungan tanpa menunggu antrean chat.
+                {clinicConfig.description}
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <a
@@ -62,10 +60,10 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className="aspect-[4/3] overflow-hidden rounded-[var(--media-radius)] border border-border bg-[#DCE5DF]">
+            <div className="aspect-[4/3] overflow-hidden rounded-[var(--media-radius)] border border-border bg-media-bg">
               <Image
                 src={clinicConfig.heroImagePath}
-                alt="Pasien muslimah berhijab krem di ruang klinik bernuansa hijau emerald"
+                alt={`Suasana perawatan ramah muslimah di ${clinicConfig.name}`}
                 width={1200}
                 height={800}
                 priority
@@ -77,18 +75,18 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 3. Tentang (#tentang) - Asymmetric split with real storefront photo */}
+        {/* 3. Tentang (#tentang) - Asymmetric split with storefront photo */}
         <section
           id="tentang"
           className="border-y border-border bg-white py-12 md:py-16"
         >
           <div className="mx-auto grid max-w-[1120px] grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:px-9">
-            <div className="aspect-[5/4] overflow-hidden rounded-[var(--media-radius)] border border-border bg-[#DCE5DF]">
+            <div className="aspect-[5/4] overflow-hidden rounded-[var(--media-radius)] border border-border bg-media-bg">
               <Image
                 src={clinicConfig.facadeImagePath}
-                alt="Tampak depan asli gedung Xavier Aesthetic Skin Clinic & Spa Center di Lambhuk, Banda Aceh"
-                width={551}
-                height={421}
+                alt={`Tampak depan gedung ${clinicConfig.name} di ${clinicConfig.city}`}
+                width={1200}
+                height={900}
                 sizes="(min-width: 1024px) 520px, 100vw"
                 className="h-full w-full object-cover"
               />
@@ -96,7 +94,7 @@ export default async function HomePage() {
 
             <div className="flex flex-col gap-4">
               <p className="text-sm font-semibold text-gold-text">
-                Tentang Xavier Aesthetic
+                Tentang {clinicConfig.name}
               </p>
               <h2 className="font-display text-[clamp(1.55rem,3vw,2.3rem)] font-normal leading-[1.14] tracking-[-0.015em] text-ink">
                 Satu Tempat untuk Perawatan Wajah &amp; Relaksasi Spa

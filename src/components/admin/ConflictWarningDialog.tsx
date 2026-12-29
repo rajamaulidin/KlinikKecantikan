@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { AlertTriangle, MessageCircle, X } from "lucide-react";
+import { AlertTriangle, Loader2, MessageCircle, X } from "lucide-react";
 import { clinicConfig } from "@/config/clinic";
 import { formatDisplayPhone } from "@/lib/phone";
 import { formatClinicDateID, getTimezoneShortLabel } from "@/lib/time";
@@ -159,7 +159,7 @@ export function ConflictWarningDialog({
                       href={waUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-[4px] border border-[var(--emerald)] bg-white px-3.5 text-xs font-semibold text-[var(--emerald-deep)] hover:bg-[var(--ok-bg)]"
+                      className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-[4px] border border-[var(--emerald)] bg-white px-3.5 text-xs font-semibold text-[var(--emerald-deep)] hover:bg-[var(--brand-tint)]"
                     >
                       <MessageCircle className="h-4 w-4" aria-hidden="true" />
                       <span>Hubungi WA</span>
@@ -183,11 +183,13 @@ export function ConflictWarningDialog({
           </button>
           <button
             type="button"
+            aria-busy={saving}
             disabled={saving}
             onClick={onProceed}
-            className="min-h-[44px] rounded-[4px] bg-[var(--emerald)] px-4 text-sm font-semibold text-white hover:bg-[var(--emerald-hover)]"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[4px] bg-[var(--emerald)] px-4 text-sm font-semibold text-white hover:bg-[var(--emerald-hover)]"
           >
-            {saving ? "Menyimpan..." : confirmLabel}
+            {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            <span>{saving ? "Menyimpan..." : confirmLabel}</span>
           </button>
         </div>
       </div>

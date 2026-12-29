@@ -10,6 +10,7 @@ import {
   Ban,
   CheckCircle2,
   Edit3,
+  Loader2,
   Minus,
   PackageCheck,
   Plus,
@@ -23,6 +24,7 @@ import {
 } from "@/lib/money";
 import { formatDisplayPhone } from "@/lib/phone";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { startGlobalLoading } from "@/lib/tab-loading";
 import {
   formatClinicDateID,
   getClinicDateParts,
@@ -484,6 +486,13 @@ export function InvoiceEditor({
           ? "paid"
           : "void",
     );
+    const stopLoading = startGlobalLoading(
+      targetStatus === "unpaid"
+        ? "Menyimpan Draf Struk..."
+        : targetStatus === "paid"
+          ? "Memproses Pembayaran..."
+          : "Memproses Void Struk...",
+    );
 
     try {
       const supabase = createSupabaseBrowserClient();
@@ -527,6 +536,7 @@ export function InvoiceEditor({
     } catch (err) {
       setErrorMessage(mapRpcError(err).message);
     } finally {
+      stopLoading();
       setSavingAction(null);
     }
   };
@@ -664,7 +674,7 @@ export function InvoiceEditor({
       {successMessage && (
         <div
           role="status"
-          className="no-print flex items-start gap-2.5 rounded-[6px] border border-[#96C7AC] bg-[var(--ok-bg)] p-4 text-sm text-[var(--emerald-deep)]"
+          className="no-print flex items-start gap-2.5 rounded-[6px] border border-[var(--ok-border)] bg-[var(--ok-bg)] p-4 text-sm text-[var(--ok-text)]"
         >
           <CheckCircle2
             className="mt-0.5 h-5 w-5 shrink-0"
@@ -680,8 +690,8 @@ export function InvoiceEditor({
         <div className="no-print space-y-5 lg:col-span-7 xl:col-span-8">
           {/* Status lock banners */}
           {invoice.payment_status === "paid" && !isEditingPaid && (
-            <div className="flex flex-col gap-3 rounded-[6px] border border-[#96C7AC] bg-[var(--ok-bg)] p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="text-sm text-[var(--emerald-deep)]">
+            <div className="flex flex-col gap-3 rounded-[6px] border border-[var(--ok-border)] bg-[var(--ok-bg)] p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="text-sm text-[var(--ok-text)]">
                 <p className="font-semibold">
                   Struk ini berstatus Lunas ({originalPaidAtLabel}).
                 </p>
@@ -810,7 +820,7 @@ export function InvoiceEditor({
                             qty: 1,
                           })
                         }
-                        className="flex min-h-[54px] items-center justify-between gap-2 rounded-[4px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-left hover:border-[var(--emerald)] hover:bg-[var(--ok-bg)]"
+                        className="flex min-h-[54px] items-center justify-between gap-2 rounded-[4px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-left hover:border-[var(--emerald)] hover:bg-[var(--brand-tint)]"
                       >
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium text-[var(--ink)]">
@@ -862,7 +872,7 @@ export function InvoiceEditor({
                               qty: 1,
                             })
                           }
-                          className="flex min-h-[60px] items-center justify-between gap-2 rounded-[4px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-left hover:border-[var(--emerald)] hover:bg-[var(--ok-bg)]"
+                          className="flex min-h-[60px] items-center justify-between gap-2 rounded-[4px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-left hover:border-[var(--emerald)] hover:bg-[var(--brand-tint)]"
                         >
                           <div className="min-w-0">
                             <p className="truncate text-sm font-medium text-[var(--ink)]">
@@ -879,7 +889,7 @@ export function InvoiceEditor({
                                       ? "bg-[var(--error-bg)] text-[var(--error)]"
                                       : isLowStock
                                         ? "bg-[#FEF7E6] text-[var(--gold-text)]"
-                                        : "bg-[var(--ok-bg)] text-[var(--emerald-deep)]"
+                                        : "bg-[var(--ok-bg)] text-[var(--ok-text)]"
                                   }`}
                                 >
                                   {isOut
@@ -992,7 +1002,7 @@ export function InvoiceEditor({
                               qty: 1,
                             })
                           }
-                          className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[4px] border border-[var(--emerald)]/40 bg-[var(--ok-bg)]/60 px-3.5 py-2.5 text-left hover:border-[var(--emerald)] hover:bg-[var(--ok-bg)]"
+                          className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[4px] border border-[var(--emerald)]/40 bg-[var(--brand-tint)]/70 px-3.5 py-2.5 text-left hover:border-[var(--emerald)] hover:bg-[var(--brand-tint)]"
                         >
                           <div className="min-w-0">
                             <p className="flex items-center gap-1.5 text-sm font-semibold text-[var(--emerald-deep)]">
@@ -1367,7 +1377,7 @@ export function InvoiceEditor({
                     }}
                     className={`min-h-[44px] rounded-[4px] border px-3 text-sm font-semibold transition-colors ${
                       paymentMethod === method
-                        ? "border-[var(--emerald)] bg-[var(--ok-bg)] text-[var(--emerald-deep)]"
+                        ? "border-[var(--emerald)] bg-[var(--brand-tint)] text-[var(--emerald-deep)]"
                         : "border-[var(--border-strong)] bg-white text-[var(--ink)] hover:bg-[var(--surface-alt)]"
                     }`}
                   >
@@ -1561,11 +1571,16 @@ export function InvoiceEditor({
                     <>
                       <button
                         type="button"
+                        aria-busy={savingAction === "draft"}
                         disabled={savingAction !== null}
                         onClick={() => void handleSave("unpaid")}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-[var(--border-strong)] bg-white px-4 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--surface-alt)]"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-[var(--border-strong)] bg-white px-4 text-sm font-semibold text-[var(--ink)] transition-all hover:bg-[var(--surface-alt)]"
                       >
-                        <Save className="h-4 w-4" aria-hidden="true" />
+                        {savingAction === "draft" ? (
+                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Save className="h-4 w-4" aria-hidden="true" />
+                        )}
                         <span>
                           {savingAction === "draft"
                             ? "Menyimpan..."
@@ -1575,11 +1590,16 @@ export function InvoiceEditor({
 
                       <button
                         type="button"
+                        aria-busy={savingAction === "paid"}
                         disabled={savingAction !== null}
                         onClick={() => void handleSave("paid")}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] bg-[var(--emerald)] px-5 text-sm font-semibold text-white hover:bg-[var(--emerald-hover)]"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] bg-[var(--emerald)] px-5 text-sm font-semibold text-white transition-all hover:bg-[var(--emerald-hover)]"
                       >
-                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                        {savingAction === "paid" ? (
+                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                        )}
                         <span>
                           {savingAction === "paid"
                             ? "Memproses..."
@@ -1593,11 +1613,16 @@ export function InvoiceEditor({
                     <>
                       <button
                         type="button"
+                        aria-busy={savingAction === "paid"}
                         disabled={savingAction !== null}
                         onClick={() => void handleSave("paid")}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] bg-[var(--emerald)] px-5 text-sm font-semibold text-white hover:bg-[var(--emerald-hover)]"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] bg-[var(--emerald)] px-5 text-sm font-semibold text-white transition-all hover:bg-[var(--emerald-hover)]"
                       >
-                        <Save className="h-4 w-4" aria-hidden="true" />
+                        {savingAction === "paid" ? (
+                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Save className="h-4 w-4" aria-hidden="true" />
+                        )}
                         <span>
                           {savingAction === "paid"
                             ? "Menyimpan Koreksi..."
@@ -1624,11 +1649,17 @@ export function InvoiceEditor({
                     </span>
                     <button
                       type="button"
+                      aria-busy={savingAction === "void"}
                       disabled={savingAction !== null}
                       onClick={() => void handleSave("void")}
-                      className="min-h-[40px] rounded-[4px] bg-[var(--error)] px-3 text-xs font-semibold text-white"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[4px] bg-[var(--error)] px-3 text-xs font-semibold text-white"
                     >
-                      {savingAction === "void" ? "Memproses..." : "Ya, Void"}
+                      {savingAction === "void" && (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                      )}
+                      <span>
+                        {savingAction === "void" ? "Memproses..." : "Ya, Void"}
+                      </span>
                     </button>
                     <button
                       type="button"

@@ -26,7 +26,7 @@ describe("WhatsApp link builders", () => {
     const confirmedUrl = buildBookingWhatsAppUrl({
       phone: "0812-3456-7890",
       template: "confirmed",
-      clinicName: "Xavier Aesthetic Skin Clinic & Spa Center",
+      clinicName: "Aluna Aesthetics",
       bookingCode: "BK-261228-0001",
       patientName: "Aisyah",
       date: "2026-12-28",
@@ -47,15 +47,15 @@ describe("WhatsApp link builders", () => {
     expect(decoded).not.toContain("\u2014");
 
     const pendingUrl = buildBookingWhatsAppUrl({
-      phone: "+62 813-6060-6252",
+      phone: "+62 831-2192-4078",
       template: "pending",
-      clinicName: "Xavier Aesthetic Skin Clinic & Spa Center",
+      clinicName: "Aluna Aesthetics",
       bookingCode: "BK-261228-0001",
       patientName: "Aisyah",
       date: "2026-12-28",
       time: "10:00",
     });
-    expect(pendingUrl.startsWith("https://wa.me/6281360606252?text=")).toBe(
+    expect(pendingUrl.startsWith("https://wa.me/6283121924078?text=")).toBe(
       true,
     );
     expect(decodeURIComponent(pendingUrl.split("?text=")[1])).toContain(
@@ -65,7 +65,7 @@ describe("WhatsApp link builders", () => {
     const rescheduledUrl = buildBookingWhatsAppUrl({
       phone: "81234567890",
       template: "rescheduled",
-      clinicName: "Xavier Aesthetic",
+      clinicName: "Aluna Aesthetics",
       bookingCode: "BK-261228-0001",
       date: "2026-12-29",
       time: "14:00",
@@ -77,7 +77,7 @@ describe("WhatsApp link builders", () => {
     const cancelledUrl = buildBookingWhatsAppUrl({
       phone: "081234567890",
       template: "cancelled",
-      clinicName: "Xavier Aesthetic",
+      clinicName: "Aluna Aesthetics",
       bookingCode: "BK-261228-0001",
     });
     expect(decodeURIComponent(cancelledUrl.split("?text=")[1])).toContain(
@@ -85,9 +85,9 @@ describe("WhatsApp link builders", () => {
     );
 
     const inquiryUrl = buildBookingWhatsAppUrl({
-      phone: "6281360606252",
+      phone: "6283121924078",
       template: "inquiry",
-      clinicName: "Xavier Aesthetic",
+      clinicName: "Aluna Aesthetics",
       treatments: ["Mesoglow Facial"],
     });
     expect(decodeURIComponent(inquiryUrl.split("?text=")[1])).toContain(
@@ -97,8 +97,8 @@ describe("WhatsApp link builders", () => {
 
   it("builds formatted digital receipt URL with package redemption note and cash change", () => {
     const receiptUrl = buildReceiptWhatsAppUrl({
-      clinicName: "Xavier Aesthetic Skin Clinic & Spa Center",
-      clinicAddress: "Jl. Teuku Iskandar, Lambhuk, Banda Aceh",
+      clinicName: "Aluna Aesthetics",
+      clinicAddress: "Jl. Contoh Raya No. 12, Banda Aceh",
       patientPhone: "0812-3456-7890",
       patientName: "Nadia",
       invoiceNumber: "INV-261228-0003",
@@ -141,7 +141,7 @@ describe("WhatsApp link builders", () => {
 
   it("omits discount and cash lines when not applicable (QRIS / no discount)", () => {
     const url = buildReceiptWhatsAppUrl({
-      clinicName: "Xavier Aesthetic",
+      clinicName: "Aluna Aesthetics",
       patientPhone: "+62 812 9999 0000",
       patientName: "Siti",
       invoiceNumber: "INV-261228-0004",

@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Edit3,
   ImagePlus,
+  Loader2,
   Minus,
   Package,
   Plus,
@@ -31,6 +32,7 @@ import {
 import { formatIDR } from "@/lib/money";
 import { formatDisplayPhone, normalizePhoneID } from "@/lib/phone";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { startGlobalLoading } from "@/lib/tab-loading";
 import { getClinicDateParts } from "@/lib/time";
 import type {
   AddonProduct,
@@ -69,7 +71,7 @@ const PATIENT_PACKAGE_STATUS_META: Record<
   active: {
     label: "Aktif",
     badgeClass:
-      "bg-[var(--ok-bg)] text-[var(--emerald-deep)] border border-[#96C7AC]",
+      "bg-[var(--ok-bg)] text-[var(--ok-text)] border border-[var(--ok-border)]",
   },
   completed: {
     label: "Selesai",
@@ -354,6 +356,7 @@ export function CatalogManager({
   const reloadAll = async () => {
     setLoading(true);
     setNotice(null);
+    const stopLoading = startGlobalLoading("Memuat Katalog & Stok...");
     try {
       const supabase = createSupabaseBrowserClient();
       const [catRes, svcRes, addonRes, tplRes, ppRes, staffRes] =
@@ -397,6 +400,7 @@ export function CatalogManager({
     } catch (err) {
       setNotice({ type: "error", message: mapRpcError(err).message });
     } finally {
+      stopLoading();
       setLoading(false);
     }
   };
@@ -1056,8 +1060,9 @@ export function CatalogManager({
         <button
           type="button"
           onClick={() => void reloadAll()}
+          aria-busy={loading}
           disabled={loading}
-          className="inline-flex min-h-[44px] items-center gap-2 self-start rounded-[4px] border border-[var(--border-strong)] bg-white px-4 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-alt)] sm:self-auto"
+          className="inline-flex min-h-[44px] items-center gap-2 self-start rounded-[4px] border border-[var(--border-strong)] bg-white px-4 text-sm font-medium text-[var(--ink)] transition-all hover:bg-[var(--surface-alt)] sm:self-auto"
         >
           <RefreshCw
             className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
@@ -1108,7 +1113,7 @@ export function CatalogManager({
           className={`flex items-start justify-between gap-3 rounded-[6px] border p-4 text-sm ${
             notice.type === "error"
               ? "border-[#E5B2B2] bg-[var(--error-bg)] text-[var(--error)]"
-              : "border-[#96C7AC] bg-[var(--ok-bg)] text-[var(--emerald-deep)]"
+              : "border-[var(--ok-border)] bg-[var(--ok-bg)] text-[var(--ok-text)]"
           }`}
         >
           <div className="flex items-start gap-2.5">
@@ -1215,11 +1220,16 @@ export function CatalogManager({
                 />
                 <button
                   type="submit"
+                  aria-busy={savingCategory}
                   disabled={savingCategory}
-                  className="inline-flex min-h-[44px] items-center gap-1 rounded-[4px] bg-[var(--emerald)] px-3.5 text-sm font-semibold text-white hover:bg-[var(--emerald-hover)]"
+                  className="inline-flex min-h-[44px] items-center gap-1 rounded-[4px] bg-[var(--emerald)] px-3.5 text-sm font-semibold text-white transition-all hover:bg-[var(--emerald-hover)]"
                 >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>Tambah</span>
+                  {savingCategory ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  <span>{savingCategory ? "Menambah..." : "Tambah"}</span>
                 </button>
               </form>
 
@@ -1236,7 +1246,7 @@ export function CatalogManager({
                         onClick={() => void handleToggleCategory(cat)}
                         className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-[4px] border px-2.5 text-xs font-medium ${
                           cat.is_active
-                            ? "border-[#96C7AC] bg-[var(--ok-bg)] text-[var(--emerald-deep)]"
+                            ? "border-[var(--ok-border)] bg-[var(--ok-bg)] text-[var(--ok-text)]"
                             : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] line-through"
                         }`}
                         title="Klik untuk aktif/nonaktifkan kategori"
@@ -1404,7 +1414,7 @@ export function CatalogManager({
                     Foto Perawatan (maks. 2 MB: JPEG, PNG, WebP)
                   </label>
                   <div className="flex flex-wrap items-center gap-2">
-                    <label className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[var(--emerald)] bg-white px-3 text-xs font-semibold text-[var(--emerald-deep)] hover:bg-[var(--ok-bg)]">
+                    <label className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[var(--emerald)] bg-white px-3 text-xs font-semibold text-[var(--emerald-deep)] hover:bg-[var(--brand-tint)]">
                       <Upload className="h-4 w-4" aria-hidden="true" />
                       <span>
                         {uploadingSvcImage
@@ -1492,14 +1502,20 @@ export function CatalogManager({
 
                 <button
                   type="submit"
+                  aria-busy={savingService}
                   disabled={savingService || uploadingSvcImage}
-                  className="min-h-[44px] w-full rounded-[4px] bg-[var(--emerald)] px-4 text-sm font-semibold text-white hover:bg-[var(--emerald-hover)]"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[4px] bg-[var(--emerald)] px-4 text-sm font-semibold text-white transition-all hover:bg-[var(--emerald-hover)]"
                 >
-                  {savingService
-                    ? "Menyimpan..."
-                    : editingServiceId
-                      ? "Simpan Perubahan Perawatan"
-                      : "Simpan Perawatan Baru"}
+                  {savingService && (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  )}
+                  <span>
+                    {savingService
+                      ? "Menyimpan..."
+                      : editingServiceId
+                        ? "Simpan Perubahan Perawatan"
+                        : "Simpan Perawatan Baru"}
+                  </span>
                 </button>
               </form>
             </section>
@@ -1742,14 +1758,20 @@ export function CatalogManager({
 
                 <button
                   type="submit"
+                  aria-busy={savingAddon}
                   disabled={savingAddon}
-                  className="min-h-[44px] w-full rounded-[4px] bg-[var(--emerald)] px-4 text-sm font-semibold text-white hover:bg-[var(--emerald-hover)]"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[4px] bg-[var(--emerald)] px-4 text-sm font-semibold text-white transition-all hover:bg-[var(--emerald-hover)]"
                 >
-                  {savingAddon
-                    ? "Menyimpan..."
-                    : editingAddonId
-                      ? "Simpan Perubahan Produk"
-                      : "Simpan Produk Baru"}
+                  {savingAddon && (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  )}
+                  <span>
+                    {savingAddon
+                      ? "Menyimpan..."
+                      : editingAddonId
+                        ? "Simpan Perubahan Produk"
+                        : "Simpan Produk Baru"}
+                  </span>
                 </button>
               </form>
             </section>
@@ -1847,7 +1869,7 @@ export function CatalogManager({
                                 type="button"
                                 disabled={busyStockId === addon.id}
                                 onClick={() => void handleAdjustStock(addon, 5)}
-                                className="min-h-[44px] border-l border-[var(--border)] px-2.5 text-xs font-semibold text-[var(--emerald-deep)] hover:bg-[var(--ok-bg)]"
+                                className="min-h-[44px] border-l border-[var(--border)] px-2.5 text-xs font-semibold text-[var(--emerald-deep)] hover:bg-[var(--brand-tint)]"
                               >
                                 +5
                               </button>
@@ -2424,7 +2446,7 @@ export function CatalogManager({
                 >
                   Foto Profil (maks. 2 MB: JPEG, PNG, WebP)
                 </label>
-                <label className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[var(--emerald)] bg-white px-3 text-xs font-semibold text-[var(--emerald-deep)] hover:bg-[var(--ok-bg)]">
+                <label className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[var(--emerald)] bg-white px-3 text-xs font-semibold text-[var(--emerald-deep)] hover:bg-[var(--brand-tint)]">
                   <Upload className="h-4 w-4" aria-hidden="true" />
                   <span>
                     {uploadingStaffPhoto
@@ -2481,14 +2503,20 @@ export function CatalogManager({
 
               <button
                 type="submit"
+                aria-busy={savingStaff}
                 disabled={savingStaff || uploadingStaffPhoto}
-                className="min-h-[44px] w-full rounded-[4px] bg-[var(--emerald)] px-4 text-sm font-semibold text-white hover:bg-[var(--emerald-hover)]"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[4px] bg-[var(--emerald)] px-4 text-sm font-semibold text-white transition-all hover:bg-[var(--emerald-hover)]"
               >
-                {savingStaff
-                  ? "Menyimpan..."
-                  : editingStaffId
-                    ? "Simpan Perubahan Profil"
-                    : "Simpan Profil Tim"}
+                {savingStaff && (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                )}
+                <span>
+                  {savingStaff
+                    ? "Menyimpan..."
+                    : editingStaffId
+                      ? "Simpan Perubahan Profil"
+                      : "Simpan Profil Tim"}
+                </span>
               </button>
             </form>
           </section>

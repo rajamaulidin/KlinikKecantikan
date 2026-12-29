@@ -26,6 +26,7 @@ import {
   parseTimeToMinutes,
 } from "@/lib/time";
 import { buildBookingWhatsAppUrl } from "@/lib/whatsapp";
+import { startGlobalLoading } from "@/lib/tab-loading";
 import { getDayOfWeekKey } from "./demo-data";
 import {
   computeCartSummary,
@@ -282,6 +283,7 @@ export function BookingForm({
 
     setFieldErrors({});
     setSubmitting(true);
+    const stopLoading = startGlobalLoading("Mengirim Reservasi...");
 
     try {
       const response = await fetch("/api/bookings", {
@@ -356,6 +358,7 @@ export function BookingForm({
         "Koneksi terputus saat mengirim reservasi. Periksa jaringan Anda lalu coba lagi.",
       );
     } finally {
+      stopLoading();
       setSubmitting(false);
     }
   }
@@ -379,11 +382,11 @@ export function BookingForm({
       <div
         role="status"
         aria-live="polite"
-        className="rounded-[10px] border border-border bg-white p-5 text-ink shadow-[0_10px_26px_rgba(0,45,30,0.14)] sm:p-6"
+        className="rounded-[10px] border border-border bg-white p-5 text-ink shadow-[0_10px_26px_var(--shadow-brand)] sm:p-6"
       >
         <div className="flex items-start gap-3">
           <CheckCircle2
-            className="mt-0.5 h-6 w-6 shrink-0 text-emerald"
+            className="mt-0.5 h-6 w-6 shrink-0 text-ok-text"
             aria-hidden="true"
           />
           <div>
@@ -396,20 +399,20 @@ export function BookingForm({
           </div>
         </div>
 
-        <div className="mt-4 rounded-lg border border-emerald bg-ok-bg p-4">
+        <div className="mt-4 rounded-lg border border-ok-border bg-ok-bg p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-emerald-deep">
+              <div className="text-xs font-semibold uppercase tracking-wider text-ok-text">
                 Kode Booking
               </div>
-              <div className="mt-0.5 font-mono text-xl font-bold tracking-wide text-emerald-deep">
+              <div className="mt-0.5 font-mono text-xl font-bold tracking-wide text-ok-text">
                 {confirmation.bookingCode}
               </div>
             </div>
             <button
               type="button"
               onClick={() => void handleCopyBookingCode(confirmation.bookingCode)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-emerald-deep bg-white px-3 text-sm font-semibold text-emerald-deep hover:bg-surface-alt"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-ok-border bg-white px-3 text-sm font-semibold text-ok-text hover:bg-surface-alt"
             >
               {copiedCode ? (
                 <>
@@ -425,7 +428,7 @@ export function BookingForm({
             </button>
           </div>
 
-          <div className="mt-3 inline-flex items-center rounded border border-emerald/40 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-deep">
+          <div className="mt-3 inline-flex items-center rounded border border-ok-border bg-white px-2.5 py-1 text-xs font-semibold text-ok-text">
             Status: Menunggu Konfirmasi Admin
           </div>
         </div>
@@ -496,7 +499,7 @@ export function BookingForm({
   }
 
   return (
-    <div className="rounded-[10px] border border-border bg-white p-5 text-ink shadow-[0_10px_26px_rgba(0,45,30,0.14)] sm:p-6">
+    <div className="rounded-[10px] border border-border bg-white p-5 text-ink shadow-[0_10px_26px_var(--shadow-brand)] sm:p-6">
       <h3 className="font-display text-[1.35rem] font-normal text-emerald-deep">
         Formulir Reservasi Jadwal
       </h3>
@@ -695,7 +698,7 @@ export function BookingForm({
                     <span
                       className={
                         isSelected
-                          ? "text-[0.75rem] text-[#E4EFE9]"
+                          ? "text-[0.75rem] text-on-dark-muted"
                           : "text-[0.75rem] text-ink-muted"
                       }
                     >
@@ -790,7 +793,7 @@ export function BookingForm({
                   htmlFor={`${idPrefix}-visit-${option.value}`}
                   className={
                     active
-                      ? "flex min-h-[44px] items-center gap-2 rounded-md border border-emerald-deep bg-ok-bg px-3 py-2 text-xs font-semibold text-emerald-deep sm:text-sm"
+                      ? "flex min-h-[44px] items-center gap-2 rounded-md border border-emerald-deep bg-brand-tint px-3 py-2 text-xs font-semibold text-emerald-deep sm:text-sm"
                       : "flex min-h-[44px] items-center gap-2 rounded-md border border-border-strong bg-white px-3 py-2 text-xs font-medium text-ink hover:bg-surface-alt sm:text-sm"
                   }
                 >
@@ -801,7 +804,7 @@ export function BookingForm({
                     value={option.value}
                     checked={active}
                     onChange={() => setVisitType(option.value)}
-                    className="h-4 w-4 accent-[#006B47]"
+                    className="h-4 w-4 accent-[var(--emerald)]"
                   />
                   <span>{option.label}</span>
                 </label>
@@ -841,13 +844,14 @@ export function BookingForm({
 
         <button
           type="submit"
+          aria-busy={submitting}
           disabled={submitting || selectedEntries.length === 0}
-          className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[var(--btn-radius)] border border-emerald bg-emerald px-5 text-[0.9375rem] font-semibold text-white transition-colors hover:border-emerald-hover hover:bg-emerald-hover active:translate-y-px"
+          className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[var(--btn-radius)] border border-emerald bg-emerald px-5 text-[0.9375rem] font-semibold text-white transition-all hover:border-emerald-hover hover:bg-emerald-hover active:translate-y-px"
         >
           {submitting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              <span>Menyimpan Jadwal...</span>
+              <span>Mengirim Permintaan Jadwal...</span>
             </>
           ) : (
             <span>Kirim Permintaan Jadwal</span>

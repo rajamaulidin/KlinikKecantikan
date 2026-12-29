@@ -8,6 +8,7 @@ import {
   BarChart3,
   CalendarCheck,
   ExternalLink,
+  Loader2,
   LogOut,
   Menu,
   Package,
@@ -16,6 +17,7 @@ import {
 } from "lucide-react";
 import { clinicConfig } from "@/config/clinic";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { startGlobalLoading, startRouteLoading } from "@/lib/tab-loading";
 
 interface AdminNavProps {
   userEmail: string;
@@ -78,8 +80,13 @@ export function AdminNav({ userEmail }: AdminNavProps) {
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -104,10 +111,13 @@ export function AdminNav({ userEmail }: AdminNavProps) {
 
   const handleSignOut = async () => {
     setSigningOut(true);
+    const stopLoading = startGlobalLoading("Keluar dari Admin...");
     try {
       const supabase = createSupabaseBrowserClient();
       await supabase.auth.signOut();
     } finally {
+      stopLoading();
+      startRouteLoading("Kembali ke Halaman Login...");
       router.replace("/admin/login");
       router.refresh();
     }
@@ -124,20 +134,36 @@ export function AdminNav({ userEmail }: AdminNavProps) {
             {group.items.map((item) => {
               const Icon = item.icon;
               const isActive = item.match(pathname);
+              const isPending = pendingHref === item.href && !isActive;
               return (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    onClick={onNavigate}
+                    aria-busy={isPending || undefined}
+                    onClick={() => {
+                      if (!isActive) {
+                        setPendingHref(item.href);
+                      }
+                      onNavigate?.();
+                    }}
                     aria-current={isActive ? "page" : undefined}
-                    className={`flex min-h-[44px] items-center gap-3 rounded-[4px] border-l-[3px] px-3 py-2.5 text-sm transition-colors ${
+                    className={`flex min-h-[44px] items-center gap-3 rounded-[4px] border-l-[3px] px-3 py-2.5 text-sm transition-all ${
                       isActive
                         ? "border-[var(--gold-on-dark)] bg-white/15 font-semibold text-white"
                         : "border-transparent text-white/90 hover:bg-white/10 hover:text-white"
                     }`}
                   >
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span className="truncate">{item.label}</span>
+                    {isPending ? (
+                      <Loader2
+                        className="h-4 w-4 shrink-0 animate-spin text-[var(--gold-on-dark)]"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    )}
+                    <span className="truncate">
+                      {isPending ? `Membuka ${item.label}...` : item.label}
+                    </span>
                   </Link>
                 </li>
               );
@@ -172,10 +198,15 @@ export function AdminNav({ userEmail }: AdminNavProps) {
         <button
           type="button"
           onClick={handleSignOut}
+          aria-busy={signingOut}
           disabled={signingOut}
-          className="flex min-h-[44px] w-full items-center gap-2.5 rounded-[4px] border border-white/25 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-white/15"
+          className="flex min-h-[44px] w-full items-center gap-2.5 rounded-[4px] border border-white/25 px-3 py-2 text-sm font-medium text-white transition-all hover:bg-white/15"
         >
-          <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {signingOut ? (
+            <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+          ) : (
+            <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+          )}
           <span>{signingOut ? "Keluar..." : "Keluar"}</span>
         </button>
       </div>

@@ -182,7 +182,7 @@ export function ThermalReceipt({
               href={waReceiptUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[4px] border border-[var(--emerald)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--emerald-deep)] hover:bg-[var(--ok-bg)]"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[4px] border border-[var(--emerald)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--emerald-deep)] hover:bg-[var(--brand-tint)]"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               <span>Kirim Struk via WA</span>

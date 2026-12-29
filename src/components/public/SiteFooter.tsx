@@ -33,14 +33,14 @@ export function SiteFooter() {
               <span className="block font-display text-base font-bold tracking-[0.1em] text-white">
                 {clinicConfig.shortName}
               </span>
-              <span className="block text-xs text-[#E4EFE9]">
+              <span className="block text-xs text-on-dark-muted">
                 {clinicConfig.subtitle}
               </span>
             </span>
           </a>
-          <p className="max-w-[44ch] text-[0.9375rem] text-[#E4EFE9]">
-            Skin Clinic &amp; Spa Center di Banda Aceh. Melayani perawatan kulit
-            dan relaksasi spa dengan ruang nyaman serta jadwal tertata.
+          <p className="max-w-[44ch] text-[0.9375rem] text-on-dark-muted">
+            {clinicConfig.subtitle} di {clinicConfig.city}. Melayani perawatan
+            kulit dan relaksasi spa dengan ruang nyaman serta jadwal tertata.
           </p>
         </div>
 
@@ -54,7 +54,7 @@ export function SiteFooter() {
           {clinicConfig.openingHoursDisplay.map((row) => (
             <p
               key={row.days}
-              className="mb-1 text-[0.9375rem] text-[#E4EFE9]"
+              className="mb-1 text-[0.9375rem] text-on-dark-muted"
             >
               {row.days}: {row.hours}
             </p>
@@ -65,7 +65,7 @@ export function SiteFooter() {
             rel="noopener noreferrer"
             className="mt-1 inline-flex min-h-[44px] items-center text-[0.9375rem] font-medium text-gold-on-dark underline underline-offset-4 hover:text-white"
           >
-            Buka Lokasi di Google Maps
+            Buka Peta Area {clinicConfig.city}
           </a>
         </div>
 
@@ -78,25 +78,25 @@ export function SiteFooter() {
               href={waInquiryUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center text-[0.9375rem] text-[#E4EFE9] no-underline hover:underline"
+              className="inline-flex min-h-[44px] items-center text-[0.9375rem] text-on-dark-muted no-underline hover:underline"
             >
               WhatsApp Admin: {clinicConfig.whatsappDisplay}
             </a>
             <a
               href="#layanan"
-              className="inline-flex min-h-[44px] items-center text-[0.9375rem] text-[#E4EFE9] no-underline hover:underline"
+              className="inline-flex min-h-[44px] items-center text-[0.9375rem] text-on-dark-muted no-underline hover:underline"
             >
               Lihat Daftar Layanan
             </a>
             <a
               href="#booking"
-              className="inline-flex min-h-[44px] items-center text-[0.9375rem] text-[#E4EFE9] no-underline hover:underline"
+              className="inline-flex min-h-[44px] items-center text-[0.9375rem] text-on-dark-muted no-underline hover:underline"
             >
               Reservasi Jadwal Online
             </a>
             <a
               href="#faq"
-              className="inline-flex min-h-[44px] items-center text-[0.9375rem] text-[#E4EFE9] no-underline hover:underline"
+              className="inline-flex min-h-[44px] items-center text-[0.9375rem] text-on-dark-muted no-underline hover:underline"
             >
               Pertanyaan Umum
             </a>
@@ -105,10 +105,8 @@ export function SiteFooter() {
       </div>
 
       <div className="mx-auto mt-8 max-w-[1120px] px-4 sm:px-6 lg:px-9">
-        <div className="border-t border-white/20 pt-4 text-[0.8125rem] leading-relaxed text-[#E4EFE9]">
-          {clinicConfig.publicDataNotice} Foto interior, perawatan, dan produk
-          adalah visual demo ramah muslimah sebelum diganti foto resmi klinik;
-          foto tampak depan adalah foto asli gedung klinik.
+        <div className="border-t border-white/20 pt-4 text-[0.8125rem] leading-relaxed text-on-dark-muted">
+          {clinicConfig.publicDataNotice}
         </div>
       </div>
     </footer>

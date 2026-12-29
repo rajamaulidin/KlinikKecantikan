@@ -4,9 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { AlertCircle, Eye, EyeOff, Lock, Wrench } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Loader2, Lock, Wrench } from "lucide-react";
 import { clinicConfig } from "@/config/clinic";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { startGlobalLoading, startRouteLoading } from "@/lib/tab-loading";
 
 interface AdminLoginFormProps {
   isConfigured: boolean;
@@ -31,6 +32,8 @@ export function AdminLoginForm({ isConfigured }: AdminLoginFormProps) {
     }
 
     setSubmitting(true);
+    const stopLoading = startGlobalLoading("Masuk ke Panel Admin...");
+    let navigated = false;
     try {
       const supabase = createSupabaseBrowserClient();
       const { error } = await supabase.auth.signInWithPassword({
@@ -62,6 +65,8 @@ export function AdminLoginForm({ isConfigured }: AdminLoginFormProps) {
         return;
       }
 
+      navigated = true;
+      startRouteLoading("Membuka Dashboard Admin...");
       router.replace("/admin");
       router.refresh();
     } catch {
@@ -69,7 +74,10 @@ export function AdminLoginForm({ isConfigured }: AdminLoginFormProps) {
         "Gagal terhubung ke layanan autentikasi. Coba beberapa saat lagi.",
       );
     } finally {
-      setSubmitting(false);
+      stopLoading();
+      if (!navigated) {
+        setSubmitting(false);
+      }
     }
   };
 
@@ -221,11 +229,16 @@ export function AdminLoginForm({ isConfigured }: AdminLoginFormProps) {
 
             <button
               type="submit"
+              aria-busy={submitting}
               disabled={submitting}
-              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[4px] bg-[var(--emerald)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--emerald-hover)]"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[4px] bg-[var(--emerald)] px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-[var(--emerald-hover)]"
             >
-              <Lock className="h-4 w-4" aria-hidden="true" />
-              <span>{submitting ? "Memverifikasi..." : "Masuk ke Dashboard"}</span>
+              {submitting ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Lock className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>{submitting ? "Memverifikasi & Masuk..." : "Masuk ke Dashboard"}</span>
             </button>
 
             <div className="pt-2 text-center">

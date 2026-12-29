@@ -6,12 +6,14 @@ import {
   CalendarOff,
   CheckCircle2,
   Clock,
+  Loader2,
   Plus,
   Save,
   Trash2,
   X,
 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { startGlobalLoading } from "@/lib/tab-loading";
 import { formatClinicDateID, getClinicNow } from "@/lib/time";
 import type {
   ClinicSettings,
@@ -172,6 +174,7 @@ export function SettingsManager({
 
     setCheckingOrSaving(true);
     setNotice(null);
+    const stopLoading = startGlobalLoading("Menyimpan Pengaturan...");
     try {
       const supabase = createSupabaseBrowserClient();
       const { error } = await supabase.from("clinic_settings").upsert(
@@ -202,6 +205,7 @@ export function SettingsManager({
     } catch (err) {
       setNotice({ type: "error", message: mapRpcError(err).message });
     } finally {
+      stopLoading();
       setCheckingOrSaving(false);
     }
   };
@@ -222,6 +226,7 @@ export function SettingsManager({
     }
 
     setCheckingOrSaving(true);
+    const stopLoading = startGlobalLoading("Memeriksa Konflik Jadwal...");
     try {
       const supabase = createSupabaseBrowserClient();
       const { data, error } = await supabase.rpc("check_schedule_conflicts", {
@@ -244,12 +249,15 @@ export function SettingsManager({
     } catch (err) {
       setNotice({ type: "error", message: mapRpcError(err).message });
       setCheckingOrSaving(false);
+    } finally {
+      stopLoading();
     }
   };
 
   const persistClosedDate = async (dateStr: string, reason: string | null) => {
     setCheckingOrSaving(true);
     setNotice(null);
+    const stopLoading = startGlobalLoading("Menyimpan Tanggal Tutup...");
     try {
       const supabase = createSupabaseBrowserClient();
       const { data, error } = await supabase
@@ -278,6 +286,7 @@ export function SettingsManager({
     } catch (err) {
       setNotice({ type: "error", message: mapRpcError(err).message });
     } finally {
+      stopLoading();
       setCheckingOrSaving(false);
     }
   };
@@ -382,7 +391,7 @@ export function SettingsManager({
           className={`flex items-start justify-between gap-3 rounded-[6px] border p-4 text-sm ${
             notice.type === "error"
               ? "border-[#E5B2B2] bg-[var(--error-bg)] text-[var(--error)]"
-              : "border-[#96C7AC] bg-[var(--ok-bg)] text-[var(--emerald-deep)]"
+              : "border-[var(--ok-border)] bg-[var(--ok-bg)] text-[var(--ok-text)]"
           }`}
         >
           <div className="flex items-start gap-2.5">
@@ -454,7 +463,7 @@ export function SettingsManager({
                         <span
                           className={`rounded-[3px] px-2 py-0.5 text-xs font-medium ${
                             day.is_open
-                              ? "bg-[var(--ok-bg)] text-[var(--emerald-deep)]"
+                              ? "bg-[var(--ok-bg)] text-[var(--ok-text)]"
                               : "bg-[var(--surface-alt)] text-[var(--ink-muted)]"
                           }`}
                         >
@@ -691,7 +700,7 @@ export function SettingsManager({
                       onClick={() => setReceiptWidth(size)}
                       className={`min-h-[44px] rounded-[4px] border text-sm font-semibold transition-colors ${
                         receiptWidth === size
-                          ? "border-[var(--emerald)] bg-[var(--ok-bg)] text-[var(--emerald-deep)]"
+                          ? "border-[var(--emerald)] bg-[var(--brand-tint)] text-[var(--emerald-deep)]"
                           : "border-[var(--border-strong)] bg-white text-[var(--ink)] hover:bg-[var(--surface-alt)]"
                       }`}
                     >
@@ -736,10 +745,15 @@ export function SettingsManager({
             <div className="pt-2">
               <button
                 type="submit"
+                aria-busy={checkingOrSaving}
                 disabled={checkingOrSaving}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] bg-[var(--emerald)] px-5 text-sm font-semibold text-white hover:bg-[var(--emerald-hover)]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] bg-[var(--emerald)] px-5 text-sm font-semibold text-white transition-all hover:bg-[var(--emerald-hover)]"
               >
-                <Save className="h-4 w-4" aria-hidden="true" />
+                {checkingOrSaving ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Save className="h-4 w-4" aria-hidden="true" />
+                )}
                 <span>
                   {checkingOrSaving
                     ? "Memeriksa Konflik & Menyimpan..."
@@ -808,11 +822,18 @@ export function SettingsManager({
 
               <button
                 type="submit"
+                aria-busy={checkingOrSaving}
                 disabled={checkingOrSaving}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-[4px] border border-[var(--emerald)] bg-white px-4 text-sm font-semibold text-[var(--emerald-deep)] hover:bg-[var(--ok-bg)]"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-[4px] border border-[var(--emerald)] bg-white px-4 text-sm font-semibold text-[var(--emerald-deep)] transition-all hover:bg-[var(--brand-tint)]"
               >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>Tambah Tanggal Tutup</span>
+                {checkingOrSaving ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                )}
+                <span>
+                  {checkingOrSaving ? "Memproses..." : "Tambah Tanggal Tutup"}
+                </span>
               </button>
             </form>
 

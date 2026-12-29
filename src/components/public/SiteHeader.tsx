@@ -55,7 +55,7 @@ export function SiteHeader({
         <div
           role="region"
           aria-label="Informasi klinik"
-          className="on-dark bg-emerald-deep px-4 py-2 text-center text-xs text-[#E4EFE9] sm:text-sm"
+          className="on-dark bg-emerald-deep px-4 py-2 text-center text-xs text-on-dark-muted sm:text-sm"
         >
           <p className="mx-auto max-w-[1120px]">{promoText}</p>
         </div>

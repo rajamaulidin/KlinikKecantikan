@@ -31,7 +31,7 @@ export const BOOKING_STATUS_META: Record<
     label: "Dikonfirmasi",
     shortLabel: "Dikonfirmasi",
     badgeClass:
-      "bg-[var(--ok-bg)] text-[var(--emerald-deep)] border border-[#96C7AC]",
+      "bg-[var(--ok-bg)] text-[var(--ok-text)] border border-[var(--ok-border)]",
   },
   completed: {
     label: "Selesai",
@@ -59,7 +59,7 @@ export const PAYMENT_STATUS_META: Record<
   paid: {
     label: "Lunas",
     badgeClass:
-      "bg-[var(--ok-bg)] text-[var(--emerald-deep)] border border-[#96C7AC]",
+      "bg-[var(--ok-bg)] text-[var(--ok-text)] border border-[var(--ok-border)]",
   },
   void: {
     label: "Void",

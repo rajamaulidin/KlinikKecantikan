@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Lora, Plus_Jakarta_Sans } from "next/font/google";
 import { clinicConfig } from "@/config/clinic";
+import { GlobalLoadingFeedback } from "@/components/ui/GlobalLoadingFeedback";
 import "./globals.css";
 
 const lora = Lora({
@@ -62,7 +63,10 @@ export default function RootLayout({
       data-theme={clinicConfig.theme}
       className={`${lora.variable} ${plusJakartaSans.variable}`}
     >
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased">
+        <GlobalLoadingFeedback />
+        {children}
+      </body>
     </html>
   );
 }
