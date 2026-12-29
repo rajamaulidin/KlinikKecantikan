@@ -13,6 +13,7 @@ import {
   Receipt,
   RefreshCw,
   Search,
+  Trash2,
   Volume2,
   VolumeX,
   X,
@@ -134,10 +135,11 @@ export function BookingsRealtimeTable({
   const [loadError, setLoadError] = useState<string | null>(initialError);
   const [busyBookingId, setBusyBookingId] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<
-    "confirmed" | "completed" | "cancel" | null
+    "confirmed" | "completed" | "cancel" | "delete" | null
   >(null);
   const [openingInvoiceId, setOpeningInvoiceId] = useState<string | null>(null);
   const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [rescheduleTarget, setRescheduleTarget] =
     useState<BookingWithItems | null>(null);
   const [rescheduledIds, setRescheduledIds] = useState<Set<string>>(
@@ -485,6 +487,108 @@ export function BookingsRealtimeTable({
         message: `Reservasi ${booking.booking_code} (${booking.patient_name}) dibatalkan dan slot kembali terbuka.`,
         externalHref: waUrl ?? undefined,
         externalLabel: "Kabari Pembatalan via WA",
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message: mapRpcError(err).message,
+      });
+    } finally {
+      stopLoading();
+      setBusyBookingId(null);
+      setBusyAction(null);
+    }
+  };
+
+  const handleDeleteBooking = async (booking: BookingWithItems) => {
+    setBusyBookingId(booking.id);
+    setBusyAction("delete");
+    setConfirmDeleteId(null);
+    setFeedback(null);
+    const stopLoading = startGlobalLoading("Menghapus Reservasi...");
+
+    try {
+      const supabase = createSupabaseBrowserClient();
+
+      // Check authoritative invoice state before deleting
+      const { data: linkedInvoice, error: invCheckError } = await supabase
+        .from("invoices")
+        .select("id, invoice_number, payment_status")
+        .eq("booking_id", booking.id)
+        .maybeSingle();
+
+      if (invCheckError) {
+        throw invCheckError;
+      }
+
+      if (linkedInvoice?.payment_status === "paid") {
+        setFeedback({
+          type: "error",
+          message: `Struk ${linkedInvoice.invoice_number} berstatus Lunas. Lakukan Void struk terlebih dahulu sebelum menghapus reservasi ${booking.booking_code}.`,
+          actionHref: `/admin/invoices/${booking.id}`,
+          actionLabel: "Buka Struk untuk Void",
+        });
+        return;
+      }
+
+      // Remove unfinalized unpaid draft invoice safely (guarded against race to paid)
+      if (linkedInvoice?.payment_status === "unpaid") {
+        const { data: deletedDraft, error: invDeleteError } = await supabase
+          .from("invoices")
+          .delete()
+          .eq("id", linkedInvoice.id)
+          .eq("payment_status", "unpaid")
+          .select("id");
+
+        if (invDeleteError) {
+          throw invDeleteError;
+        }
+
+        if (!deletedDraft || deletedDraft.length === 0) {
+          setFeedback({
+            type: "error",
+            message: `Status struk ${linkedInvoice.invoice_number} baru saja berubah. Muat ulang halaman lalu periksa kembali sebelum menghapus.`,
+            actionHref: `/admin/invoices/${booking.id}`,
+            actionLabel: "Buka Struk",
+          });
+          return;
+        }
+      }
+
+      // Void invoices are preserved as audit archive (ON DELETE SET NULL detaches booking_id).
+      // booking_items are deleted automatically via ON DELETE CASCADE.
+      const { error: deleteError } = await supabase
+        .from("bookings")
+        .delete()
+        .eq("id", booking.id);
+
+      if (deleteError) {
+        throw deleteError;
+      }
+
+      setBookings((prev) => prev.filter((item) => item.id !== booking.id));
+      setInvoicesByBooking((prev) => {
+        if (!prev[booking.id]) return prev;
+        const next = { ...prev };
+        delete next[booking.id];
+        return next;
+      });
+      setNewBookingIds((prev) => {
+        if (!prev.has(booking.id)) return prev;
+        const next = new Set(prev);
+        next.delete(booking.id);
+        return next;
+      });
+      setRescheduledIds((prev) => {
+        if (!prev.has(booking.id)) return prev;
+        const next = new Set(prev);
+        next.delete(booking.id);
+        return next;
+      });
+
+      setFeedback({
+        type: "success",
+        message: `Reservasi ${booking.booking_code} (${booking.patient_name}) dihapus permanen dan slot kembali terbuka.`,
       });
     } catch (err) {
       setFeedback({
@@ -1210,13 +1314,70 @@ export function BookingsRealtimeTable({
                           <button
                             type="button"
                             disabled={isBusy}
-                            onClick={() => setConfirmCancelId(booking.id)}
+                            onClick={() => {
+                              setConfirmDeleteId(null);
+                              setConfirmCancelId(booking.id);
+                            }}
                             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[#E5B2B2] bg-white px-3 text-sm font-medium text-[var(--error)] hover:bg-[var(--error-bg)]"
                           >
                             <XCircle className="h-4 w-4" aria-hidden="true" />
                             <span>Batalkan</span>
                           </button>
                         ))}
+
+                      {confirmDeleteId === booking.id ? (
+                        <div className="flex items-center gap-1.5 rounded-[4px] border border-[#E5B2B2] bg-[var(--error-bg)] p-1">
+                          <button
+                            type="button"
+                            aria-busy={isBusy && busyAction === "delete"}
+                            disabled={isBusy}
+                            onClick={() => void handleDeleteBooking(booking)}
+                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[3px] bg-[var(--error)] px-2.5 text-xs font-semibold text-white"
+                          >
+                            {isBusy && busyAction === "delete" && (
+                              <Loader2
+                                className="h-3.5 w-3.5 animate-spin"
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span>
+                              {isBusy && busyAction === "delete"
+                                ? "Menghapus..."
+                                : "Ya, Hapus"}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="min-h-[38px] rounded-[3px] bg-white px-2.5 text-xs font-medium text-[var(--ink)]"
+                          >
+                            Batal
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => {
+                            if (invoiceSummary?.payment_status === "paid") {
+                              setFeedback({
+                                type: "error",
+                                message: `Struk ${invoiceSummary.invoice_number} berstatus Lunas. Lakukan Void struk terlebih dahulu sebelum menghapus reservasi ${booking.booking_code}.`,
+                                actionHref: `/admin/invoices/${booking.id}`,
+                                actionLabel: "Buka Struk untuk Void",
+                              });
+                              return;
+                            }
+                            setConfirmCancelId(null);
+                            setConfirmDeleteId(booking.id);
+                          }}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-[var(--border-strong)] bg-white px-3 text-sm font-medium text-[var(--error)] transition-colors hover:border-[#E5B2B2] hover:bg-[var(--error-bg)]"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          <span>Hapus</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 </article>
